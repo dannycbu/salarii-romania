@@ -1,7 +1,8 @@
 import { calculActual, calculProgresiv, RULES } from '../tax.js';
 import { numar, procent, semn } from '../format.js';
 
-const SALARII = Array.from({ length: 28 }, (_, i) => 3000 + i * 1000); // 3.000 … 30.000
+// Salariul minim, apoi 5.000, 6.000 … 30.000.
+const SALARII = [RULES.salariuMinim, ...Array.from({ length: 26 }, (_, i) => 5000 + i * 1000)];
 
 export default function TabelComparativ({ grila, brutUtilizator }) {
   const randuri = SALARII.map((brut) => {
@@ -35,10 +36,10 @@ export default function TabelComparativ({ grila, brutUtilizator }) {
           </thead>
           <tbody>
             {randuri.map(({ brut, a, p, dif }) => (
-              <tr key={brut} className={[brut === apropiat ? 'you' : '', brut < RULES.salariuMinim ? 'part' : ''].join(' ')}>
+              <tr key={brut} className={brut === apropiat ? 'you' : ''}>
                 <th scope="row">
                   {numar(brut)}
-                  {brut < RULES.salariuMinim && <sup>*</sup>}
+                  {brut === RULES.salariuMinim && <span className="muted"> (minim)</span>}
                 </th>
                 <td>{procent(a.procentTaxe)}</td>
                 <td className={cls(a.procentTaxe - p.procentTaxe)}>{procent(p.procentTaxe)}</td>
@@ -51,8 +52,7 @@ export default function TabelComparativ({ grila, brutUtilizator }) {
         </table>
       </div>
       <p className="note">
-        Sume în lei pe lună. <sup>*</sup> Sub salariul minim ({numar(RULES.salariuMinim)} lei), doar cu normă parțială;
-        calculul presupune contribuții la salariul efectiv. Rândul evidențiat e cel mai apropiat de salariul introdus în calculator.
+        Sume în lei pe lună. Rândul evidențiat e cel mai apropiat de salariul introdus în calculator.
       </p>
     </>
   );

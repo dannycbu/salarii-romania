@@ -178,7 +178,6 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .cmp-table tbody th { font-weight: 600; }
 .cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
 .cmp-table tr.you { background: var(--you); }
-.cmp-table tr.part { color: var(--muted); }
 .cmp-table td:nth-child(3), .cmp-table td:nth-child(5) { font-weight: 600; }
 .cmp-table td:nth-child(4) { border-left: 1px solid var(--line); }
 
