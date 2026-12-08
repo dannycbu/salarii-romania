@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import dist from './data/distributie-oct2024.json';
-import { PROGRESIV, RULES } from './tax.js';
+import { PROGRESIV, RULES, SALARIU_MEDIU } from './tax.js';
 import { buildPopulation, simuleaza } from './population.js';
 import Section from './components/Section.jsx';
 import Grila from './components/Grila.jsx';
@@ -31,7 +31,7 @@ const populatie = buildPopulation(dist);
 
 export default function App() {
   const [param, setParam] = useState(GRILA_IMPLICITA);
-  const [brut, setBrut] = useState(8000);
+  const [brut, setBrut] = useState(SALARIU_MEDIU);
 
   const grila = useMemo(() => construiesteGrila(param), [param]);
   const sim = useMemo(() => simuleaza(populatie, grila), [grila]);
@@ -50,14 +50,6 @@ export default function App() {
 
       <main>
         <Section
-          id="calculator"
-          title="Cât ai plăti tu"
-          lede="Introdu salariul brut lunar și compară reținerile de acum cu cele din grila progresivă."
-        >
-          <Calculator brut={brut} setBrut={setBrut} grila={grila} />
-        </Section>
-
-        <Section
           id="grila"
           title="Grila propusă și efectul asupra bugetului"
           lede="Pragurile sunt salariul mediu brut (9.532 lei, septembrie 2026) și de 1,5 ori salariul mediu. Impozitul pe salarii încasat rămâne practic același. Poți modifica pragurile și cotele pentru a vedea alte variante."
@@ -69,6 +61,14 @@ export default function App() {
             sim={sim}
             populatie={populatie}
           />
+        </Section>
+
+        <Section
+          id="calculator"
+          title="Cât ai plăti tu"
+          lede="Introdu salariul brut lunar și compară reținerile de acum cu cele din grila progresivă. Valoarea inițială e salariul mediu brut."
+        >
+          <Calculator brut={brut} setBrut={setBrut} grila={grila} />
         </Section>
 
         <Section
