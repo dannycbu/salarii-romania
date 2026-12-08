@@ -5,23 +5,27 @@ Ce ar însemna înlocuirea cotei unice de 10% pe salarii cu un impozit progresiv
 
 Live: https://dannycbu.github.io/salarii-romania/
 
-## Grila calculată
+## Grila implicită
+
+Pragurile sunt legate de câștigul salarial mediu brut (9.532 lei, septembrie 2026 — INS TEMPO FOM107G):
 
 | Salariu brut lunar | Cotă |
 |--------------------|------|
 | până la 4.325 lei (salariul minim) | 0% |
-| 4.325 – 9.000 lei | 10% |
-| 9.000 – 15.500 lei | 20% |
-| peste 15.500 lei | 35% |
+| 4.325 – 9.532 lei (salariul mediu) | 10% |
+| 9.532 – 14.298 lei (1,5 × salariul mediu) | 20% |
+| peste 14.298 lei | 35% |
 
 Cotele se aplică, ca acum, pe salariu după scăderea CAS și CASS (pe 65% din partea de brut din fiecare
 tranșă). Deducerea personală dispare, înlocuită de tranșa de 0%.
 
 Rezultat (populația de 4,6 mil. salariați cu normă întreagă din ancheta INS, la nivelul salariilor din 2026):
 
-- impozit încasat: **+0,02%** față de sistemul actual (≈ 2,68 mld. lei/lună, 32 mld. lei/an);
-- **82,9%** dintre salariați plătesc mai puțin impozit;
-- se pierde de la **≈ 13.350 lei brut** pe lună în sus.
+- impozit încasat: **+0,59%** față de sistemul actual (≈ 2,68 mld. lei/lună, 32 mld. lei/an) — practic neutru;
+- **84,3%** dintre salariați plătesc mai puțin impozit;
+- se pierde de la **≈ 13.875 lei brut** pe lună în sus.
+
+Varianta calibrată exact (10% → 9.000, 20% → 15.500, 35% peste) dă +0,02% la buget, 82,9% câștigă.
 
 Fără praguri suplimentare (doar 0% + 10%), bugetul ar pierde 43,6% din impozitul pe salarii.
 Alte grile neutre găsite (rulează `node scripts/calibrate.mjs`):

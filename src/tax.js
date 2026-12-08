@@ -20,15 +20,18 @@ export const RULES = {
   deducerePlafonPesteMinim: 2000,
 };
 
+// Câștigul salarial mediu brut, total economie — ultima lună publicată de INS (TEMPO FOM107G, sep. 2026).
+export const SALARIU_MEDIU = 9532;
+
 // Grila progresivă propusă: pragurile sunt pe salariul BRUT, cotele se aplică
 // pe partea de bază impozabilă (brut minus CAS și CASS) care cade în fiecare tranșă —
 // exact ca la cota de 10% de acum, care se aplică tot după contribuții.
-// Valorile pragurilor sunt calibrate în scripts/calibrate.mjs (neutralitate bugetară).
+// Pragurile: salariul mediu și 1,5 × salariul mediu. Impactul bugetar: scripts/calibrate.mjs.
 export const PROGRESIV = {
   transe: [
     { pana: RULES.salariuMinim, cota: 0 },
-    { pana: 9000, cota: 0.10 },
-    { pana: 15500, cota: 0.20 },
+    { pana: SALARIU_MEDIU, cota: 0.10 },
+    { pana: Math.round(1.5 * SALARIU_MEDIU), cota: 0.20 },
     { pana: Infinity, cota: 0.35 },
   ],
 };

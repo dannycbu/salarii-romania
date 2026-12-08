@@ -68,7 +68,7 @@ export default function App() {
         <Section
           id="grila"
           title="Grila propusă și efectul asupra bugetului"
-          lede="Pragurile sunt calculate astfel încât impozitul pe salarii încasat să rămână același. Le poți modifica pentru a vedea alte variante."
+          lede="Pragurile sunt salariul mediu brut (9.532 lei, septembrie 2026) și de 1,5 ori salariul mediu. Impozitul pe salarii încasat rămâne practic același. Poți modifica pragurile și cotele pentru a vedea alte variante."
         >
           <Grila
             param={param}

@@ -1,4 +1,4 @@
-import { RULES } from '../tax.js';
+import { RULES, SALARIU_MEDIU } from '../tax.js';
 import { lei, numar, procent, semnProcent } from '../format.js';
 
 export default function Grila({ param, setParam, implicit, sim, populatie }) {
@@ -7,7 +7,7 @@ export default function Grila({ param, setParam, implicit, sim, populatie }) {
   const invalid = !(p1 > RULES.salariuMinim && p2 > p1 && c2 >= 0 && c3 >= 0 && c2 <= 1 && c3 <= 1);
 
   const set = (k, v) => setParam((prev) => ({ ...prev, [k]: v }));
-  const neutru = Math.abs(sim.diferenta) < 0.005;
+  const neutru = Math.abs(sim.diferenta) < 0.01;
   const difLunar = sim.propus - sim.actual;
 
   return (
@@ -28,12 +28,14 @@ export default function Grila({ param, setParam, implicit, sim, populatie }) {
             <td>
               {numar(RULES.salariuMinim)} –{' '}
               <NumInput value={p1} onChange={(v) => set('p1', v)} step={500} label="Primul prag, lei" /> lei
+              {p1 === SALARIU_MEDIU && <span className="muted"> (salariul mediu)</span>}
             </td>
             <td><strong>10%</strong></td>
           </tr>
           <tr>
             <td>
               {numar(p1)} – <NumInput value={p2} onChange={(v) => set('p2', v)} step={500} label="Al doilea prag, lei" /> lei
+              {p2 === Math.round(1.5 * SALARIU_MEDIU) && <span className="muted"> (1,5 × salariul mediu)</span>}
             </td>
             <td>
               <NumInput value={Math.round(c2 * 100)} onChange={(v) => set('c2', v / 100)} step={1} label="Cota a doua, procente" narrow />%
@@ -84,7 +86,7 @@ export default function Grila({ param, setParam, implicit, sim, populatie }) {
           <>
             {' '}
             <button type="button" className="link" onClick={() => setParam(implicit)}>
-              Revino la grila calculată
+              Revino la grila implicită
             </button>
           </>
         )}
