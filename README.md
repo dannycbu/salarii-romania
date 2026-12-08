@@ -1,82 +1,85 @@
-# Salariile din România
+# Impozit progresiv pe salarii — simulare pentru România
 
-Aplicație care arată **distribuția salariilor** din România — nu doar media, ci toată curba:
-câți salariați sunt în fiecare tranșă de venit, pe sexe, vârste, ocupații și activități economice.
+Ce ar însemna înlocuirea cotei unice de 10% pe salarii cu un impozit progresiv,
+**neutru bugetar** (statul încasează la fel), cu CAS și CASS neschimbate.
 
 Live: https://dannycbu.github.io/salarii-romania/
+
+## Grila calculată
+
+| Salariu brut lunar | Cotă |
+|--------------------|------|
+| până la 4.325 lei (salariul minim) | 0% |
+| 4.325 – 9.000 lei | 10% |
+| 9.000 – 15.500 lei | 20% |
+| peste 15.500 lei | 35% |
+
+Cotele se aplică, ca acum, pe salariu după scăderea CAS și CASS (pe 65% din partea de brut din fiecare
+tranșă). Deducerea personală dispare, înlocuită de tranșa de 0%.
+
+Rezultat (populația de 4,6 mil. salariați cu normă întreagă din ancheta INS, la nivelul salariilor din 2026):
+
+- impozit încasat: **+0,02%** față de sistemul actual (≈ 2,68 mld. lei/lună, 32 mld. lei/an);
+- **82,9%** dintre salariați plătesc mai puțin impozit;
+- se pierde de la **≈ 13.350 lei brut** pe lună în sus.
+
+Fără praguri suplimentare (doar 0% + 10%), bugetul ar pierde 43,6% din impozitul pe salarii.
+Alte grile neutre găsite (rulează `node scripts/calibrate.mjs`):
+
+- 10% → 7.000, 20% → 20.000, 30% peste (24% pierd, de la ~11.400 lei)
+- 10% → 10.000, 25% → 17.500, 35% peste (19% pierd, de la ~12.900 lei)
+- 10% → 11.000, 20% → 15.000, 40% peste (13% pierd, de la ~15.100 lei)
+
+În aplicație pragurile și cotele pot fi modificate, iar efectul bugetar se recalculează pe loc.
+
+## Ce face aplicația
+
+1. **Calculator** — salariul brut introdus → CAS, CASS, impozit, total rețineri și net, acum vs. progresiv.
+2. **Tabel** — salarii brute de la 3.000 la 30.000 lei: procentul reținerilor și netul, acum vs. progresiv.
+3. **Grila** — pragurile și cotele, editabile, cu impactul asupra bugetului și ponderea celor care câștigă.
 
 ## Rulare locală
 
 ```
 npm install
-npm run dev      # http://localhost:5178
-npm run build    # build de producție în dist/
+npm run dev                    # http://localhost:5178
+node scripts/calibrate.mjs     # recalculează grilele neutre bugetar
+npm run build
 ```
 
-Deploy-ul pe GitHub Pages se face automat la fiecare push pe `main`
-(`.github/workflows/deploy-pages.yml`).
+Deploy automat pe GitHub Pages la fiecare push pe `main`.
 
 ## Structură
 
 ```
-data/raw/          fișierele sursă descărcate de la INS (xlsx + pdf), neprelucrate
-public/data/       seturile de date JSON pe care le citește aplicația
-  manifest.json    lista seturilor disponibile
-src/
-  App.jsx          pagina și secțiunile
-  components/      Section, Placeholder (ține locul graficelor), Sources
-  data/loadData.js încărcarea manifestului și a seturilor de date
+src/tax.js                  regulile fiscale actuale (iulie 2026) și grila progresivă
+src/population.js           populația sintetică de salarii 2026 + simularea bugetară
+src/data/distributie-oct2024.json   distribuția INS pe 16 tranșe de venit brut
+src/components/             Calculator, TabelComparativ, Grila, Sources
+scripts/calibrate.mjs       căutarea grilelor neutre bugetar
+data/raw/                   fișierele sursă INS (xlsx, pdf, csv TEMPO)
 ```
 
-## Sursa datelor
+## Reguli fiscale actuale modelate (de la 1 iulie 2026)
 
-**INS — Ancheta salariilor în luna octombrie** (comunicatul „Salariile în luna octombrie”),
-construită pe date administrative: declarația D112 (ANAF) și registrul REGES (Inspecția Muncii).
+- Salariul minim 4.325 lei; CAS 25%, CASS 10%, impozit 10%.
+- Deducerea personală de bază (fără persoane în întreținere): 20% din salariul minim până la salariul
+  minim, −0,5 pp la fiecare 50 lei peste, zero peste 6.325 lei.
+- Suma netaxabilă de 200 lei la salariul minim (venit brut ≤ 4.600 lei).
+- Nemodelate: deduceri pentru persoane în întreținere, tineri sub 26 ani, copii la școală; scutiri pentru dizabilități.
 
-Cel mai recent an disponibil: **octombrie 2024** (publicat 28.11.2025). Comunicatul pentru
-octombrie 2025 este programat de INS pentru 18.12.2026.
+## Date și ipoteze
 
-Ce conține anexa xlsx (`data/raw/ins-venitul-brut-octombrie2024.xlsx`):
+- **Distribuția salariilor**: INS, *Ancheta salariilor în luna octombrie 2024* (publicată 28.11.2025),
+  pe baza D112 și REGES — 4.615.393 salariați cu normă întreagă, 16 tranșe de venit brut realizat.
+  Octombrie 2025 va fi publicat de INS pe 18.12.2026.
+- **Actualizare la 2026**: salariile cresc cu creșterea câștigului mediu brut (INS TEMPO FOM107G:
+  oct. 2024 8.612 lei → oct. 2026 estimat 9.610 lei, factor 1,116), dar nu sub salariul minim de 4.325 lei.
+- În tranșe, salariile sunt distribuite uniform; peste 30.000 lei, distribuție Pareto (α ≈ 3,9)
+  calibrată pe media totală INS (8.374 lei).
+- **Acoperire**: ancheta exclude administrația publică și apărarea (CAEN 84), funcționarii publici,
+  magistrații, forțele armate și normele parțiale; neutralitatea e calculată pe sectorul acoperit.
+- Nu sunt incluse efecte de comportament (evaziune, renegocieri, trecere la PFA/SRL).
 
-| Foaie     | Conținut |
-|-----------|----------|
-| grafic 1  | Număr de salariați pe **16 tranșe de venit brut realizat**, bărbați / femei |
-| grafic 2  | Salariul brut de bază și venitul brut realizat pe activități CAEN |
-| grafic 3  | Venitul brut realizat pe grupe de vârstă și sexe |
-| Tabel 1   | Nr. salariați, salariu de bază, venit realizat pe activități CAEN și sexe |
-| Tabel 2   | Idem, pe grupe majore de ocupații (ISCO-08) |
-| Tabel 3   | Idem, pe grupe de vârstă |
-| Tabel 4   | Structura procentuală pe tranșe de venit, total / bărbați / femei |
-
-Repere octombrie 2024:
-
-- 4.615.393 salariați cu normă întreagă care au lucrat cel puțin 23 de zile (47% femei)
-- venit brut realizat mediu: 8.374 lei (bărbați 8.605, femei 8.114); salariu brut de bază mediu: 6.553 lei
-- 35,1% sub 5.000 lei brut, ~40% între 5.001 și 10.000 lei, ~25% peste 10.000 lei, 1,5% peste 30.000 lei
-
-Tranșele (lei brut/lună): ≤3700, 3701–4000, 4001–4500, 4501–5000, 5001–6000, 6001–7000,
-7001–8000, 8001–10000, 10001–12000, 12001–14000, 14001–16000, 16001–18000, 18001–22000,
-22001–26000, 26001–30000, >30000.
-
-**Ce nu acoperă:** administrația publică și apărarea (CAEN 84), funcționarii publici, magistrații,
-demnitarii, forțele armate, zilierii și salariații cu normă parțială.
-
-### Date 2026 (TEMPO, descărcate 08.12.2026)
-
-Pentru 2026, INS publică **doar medii lunare**, nu distribuție pe tranșe. Fișierele din
-`data/raw/` (CSV exportat din TEMPO, ian. 2025 – sep. 2026, 102 activități CAEN Rev.3):
-
-| Fișier | Matrice | Conținut |
-|--------|---------|----------|
-| `tempo-FOM107G.csv` | FOM107G | Câștigul salarial mediu **brut** lunar pe activități CAEN Rev.3 |
-| `tempo-FOM106G.csv` | FOM106G | Câștigul salarial mediu **net** lunar pe activități CAEN Rev.3 |
-| `tempo-FOM108C.csv` | FOM108C | Câștigul salarial mediu brut **orar** pe activități CAEN Rev.3 |
-
-Total economie 2026 (lei): brut 9.220 (ian.) → 9.532 (sep.); net 5.518 (ian.) → 5.717 (sep.).
-Pe județe și sexe (FOM106H / FOM107H) există doar anual, cel mai recent 2025.
-
-Alte surse utile pentru mai târziu:
-
-- INS TEMPO `FOM121A` / `FOM121B` — serii 2013–2024 pe activități, ocupații, vârste și sexe (doar medii, nu tranșe)
-- INS TEMPO `FOM120A` — indicatori din ancheta structurii câștigurilor salariale (Eurostat SES)
-- Câștigul salarial mediu lunar (comunicatul lunar INS) — medie pe toată economia, inclusiv sectorul public
+Fișiere în `data/raw/`: anexele INS pentru octombrie 2023 și 2024 (xlsx + pdf) și seriile TEMPO
+FOM107G (brut), FOM106G (net), FOM108C (brut orar), ian. 2025 – sep. 2026.

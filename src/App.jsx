@@ -1,89 +1,86 @@
-import { useEffect, useState } from 'react';
-import { loadManifest } from './data/loadData.js';
+import { useMemo, useState } from 'react';
+import dist from './data/distributie-oct2024.json';
+import { PROGRESIV, RULES } from './tax.js';
+import { buildPopulation, simuleaza } from './population.js';
 import Section from './components/Section.jsx';
-import Placeholder from './components/Placeholder.jsx';
+import Grila from './components/Grila.jsx';
+import Calculator from './components/Calculator.jsx';
+import TabelComparativ from './components/TabelComparativ.jsx';
 import Sources from './components/Sources.jsx';
 
-// Secțiunile planificate ale aplicației. Fiecare va primi un grafic
-// când adăugăm setul de date corespunzător în public/data/.
-const SECTIONS = [
-  {
-    id: 'distributie',
-    title: 'Distribuția pe tranșe de venit brut',
-    lede: 'Câți salariați cu normă întreagă câștigă în fiecare tranșă, de la sub 3.700 lei la peste 30.000 lei brut pe lună.',
-    chart: 'histogramă',
-  },
-  {
-    id: 'sexe',
-    title: 'Bărbați și femei',
-    lede: 'Aceeași distribuție, separat pe sexe, și diferența de venit mediu.',
-    chart: 'histograme suprapuse',
-  },
-  {
-    id: 'activitati',
-    title: 'Pe activități economice',
-    lede: 'Salariul brut de bază și venitul brut realizat în fiecare secțiune CAEN.',
-    chart: 'bare orizontale',
-  },
-  {
-    id: 'ocupatii',
-    title: 'Pe grupe de ocupații',
-    lede: 'De la ocupații elementare la specialiști și conducători.',
-    chart: 'bare orizontale',
-  },
-  {
-    id: 'varsta',
-    title: 'Pe grupe de vârstă',
-    lede: 'Cum evoluează venitul de-a lungul carierei, pe sexe.',
-    chart: 'linii',
-  },
-];
+// Grila editabilă: P1, C2, P2, C3 (prima tranșă e fixă: 0% până la salariul minim, apoi 10%).
+const GRILA_IMPLICITA = {
+  p1: PROGRESIV.transe[1].pana,
+  c2: PROGRESIV.transe[2].cota,
+  p2: PROGRESIV.transe[2].pana,
+  c3: PROGRESIV.transe[3].cota,
+};
+
+function construiesteGrila({ p1, c2, p2, c3 }) {
+  return {
+    transe: [
+      { pana: RULES.salariuMinim, cota: 0 },
+      { pana: p1, cota: 0.1 },
+      { pana: p2, cota: c2 },
+      { pana: Infinity, cota: c3 },
+    ],
+  };
+}
+
+const populatie = buildPopulation(dist);
 
 export default function App() {
-  const [manifest, setManifest] = useState(null);
-  const [error, setError] = useState(null);
+  const [param, setParam] = useState(GRILA_IMPLICITA);
+  const [brut, setBrut] = useState(8000);
 
-  useEffect(() => {
-    loadManifest().then(setManifest).catch((e) => setError(e.message));
-  }, []);
-
-  const datasets = manifest?.datasets ?? [];
+  const grila = useMemo(() => construiesteGrila(param), [param]);
+  const sim = useMemo(() => simuleaza(populatie, grila), [grila]);
 
   return (
     <div className="page">
       <header className="masthead">
-        <p className="kicker">Piața muncii · România</p>
-        <h1>Cât câștigă, de fapt, salariații din România</h1>
+        <p className="kicker">Simulare fiscală · salarii 2026</p>
+        <h1>Ce ar însemna un impozit progresiv pe salarii</h1>
         <p className="lede">
-          Media ascunde forma distribuției. Aici ne uităm la toată curba: câți oameni
-          sunt în fiecare tranșă de venit, pe sexe, vârste, ocupații și activități.
-        </p>
-        <p className="status" role="status">
-          {error
-            ? `Nu am putut încărca datele: ${error}`
-            : manifest === null
-              ? 'Se încarcă…'
-              : datasets.length === 0
-                ? 'Schelet — seturile de date urmează să fie adăugate.'
-                : `${datasets.length} seturi de date încărcate.`}
+          Salariul minim nu mai plătește impozit, iar partea de peste el se impozitează cu 10%.
+          Două praguri mai sus recuperează diferența, astfel încât bugetul încasează la fel ca acum.
+          CAS și CASS rămân neschimbate.
         </p>
       </header>
 
-      <nav className="toc" aria-label="Cuprins">
-        {SECTIONS.map((s) => (
-          <a key={s.id} href={`#${s.id}`}>{s.title}</a>
-        ))}
-      </nav>
-
       <main>
-        {SECTIONS.map((s) => (
-          <Section key={s.id} id={s.id} title={s.title} lede={s.lede}>
-            <Placeholder chart={s.chart} />
-          </Section>
-        ))}
+        <Section
+          id="calculator"
+          title="Cât ai plăti tu"
+          lede="Introdu salariul brut lunar și compară reținerile de acum cu cele din grila progresivă."
+        >
+          <Calculator brut={brut} setBrut={setBrut} grila={grila} />
+        </Section>
+
+        <Section
+          id="tabel"
+          title="Comparație pe niveluri de salariu"
+          lede="Procentul total reținut din brut (CAS + CASS + impozit) și salariul net, acum și cu impozit progresiv."
+        >
+          <TabelComparativ grila={grila} brutUtilizator={brut} />
+        </Section>
+
+        <Section
+          id="grila"
+          title="Grila propusă și efectul asupra bugetului"
+          lede="Pragurile sunt calculate astfel încât impozitul pe salarii încasat să rămână același. Le poți modifica pentru a vedea alte variante."
+        >
+          <Grila
+            param={param}
+            setParam={setParam}
+            implicit={GRILA_IMPLICITA}
+            sim={sim}
+            populatie={populatie}
+          />
+        </Section>
       </main>
 
-      <Sources />
+      <Sources populatie={populatie} />
     </div>
   );
 }

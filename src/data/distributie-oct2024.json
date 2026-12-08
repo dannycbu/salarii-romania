@@ -1,0 +1,25 @@
+{
+  "sursa": "INS, Ancheta salariilor în luna octombrie 2024 — anexa venitul-brut-octombrie2024r.xlsx, foaia „grafic 1”",
+  "populatie": "Salariați cu program complet care au lucrat cel puțin 23 de zile în octombrie 2024, exclusiv CAEN 84 (administrație publică și apărare), funcționari publici, magistrați, demnitari, forțe armate, zilieri și salariați cu normă parțială",
+  "venitMediuBrut": 8374,
+  "totalSalariati": 4615393,
+  "salariuMinim": 3700,
+  "transe": [
+    { "de": 0, "pana": 3700, "barbati": 181577, "femei": 151639 },
+    { "de": 3700, "pana": 4000, "barbati": 276661, "femei": 259530 },
+    { "de": 4000, "pana": 4500, "barbati": 121721, "femei": 154170 },
+    { "de": 4500, "pana": 5000, "barbati": 294842, "femei": 179128 },
+    { "de": 5000, "pana": 6000, "barbati": 251516, "femei": 280053 },
+    { "de": 6000, "pana": 7000, "barbati": 222353, "femei": 192765 },
+    { "de": 7000, "pana": 8000, "barbati": 188398, "femei": 166659 },
+    { "de": 8000, "pana": 10000, "barbati": 287546, "femei": 262449 },
+    { "de": 10000, "pana": 12000, "barbati": 189338, "femei": 174647 },
+    { "de": 12000, "pana": 14000, "barbati": 128520, "femei": 128399 },
+    { "de": 14000, "pana": 16000, "barbati": 81476, "femei": 71925 },
+    { "de": 16000, "pana": 18000, "barbati": 55649, "femei": 41048 },
+    { "de": 18000, "pana": 22000, "barbati": 61034, "femei": 45591 },
+    { "de": 22000, "pana": 26000, "barbati": 36101, "femei": 23963 },
+    { "de": 26000, "pana": 30000, "barbati": 23710, "femei": 14699 },
+    { "de": 30000, "pana": null, "barbati": 45234, "femei": 23052 }
+  ]
+}
