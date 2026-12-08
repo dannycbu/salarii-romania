@@ -52,7 +52,7 @@ export default function TabelComparativ({ grila, brutUtilizator }) {
       </div>
       <p className="note">
         Sume în lei pe lună. <sup>*</sup> Sub salariul minim ({numar(RULES.salariuMinim)} lei), doar cu normă parțială;
-        calculul presupune contribuții la salariul efectiv. Rândul evidențiat e cel mai apropiat de salariul introdus mai sus.
+        calculul presupune contribuții la salariul efectiv. Rândul evidențiat e cel mai apropiat de salariul introdus în calculator.
       </p>
     </>
   );

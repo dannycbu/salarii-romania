@@ -58,14 +58,6 @@ export default function App() {
         </Section>
 
         <Section
-          id="tabel"
-          title="Comparație pe niveluri de salariu"
-          lede="Procentul total reținut din brut (CAS + CASS + impozit) și salariul net, acum și cu impozit progresiv."
-        >
-          <TabelComparativ grila={grila} brutUtilizator={brut} />
-        </Section>
-
-        <Section
           id="grila"
           title="Grila propusă și efectul asupra bugetului"
           lede="Pragurile sunt salariul mediu brut (9.532 lei, septembrie 2026) și de 1,5 ori salariul mediu. Impozitul pe salarii încasat rămâne practic același. Poți modifica pragurile și cotele pentru a vedea alte variante."
@@ -77,6 +69,14 @@ export default function App() {
             sim={sim}
             populatie={populatie}
           />
+        </Section>
+
+        <Section
+          id="tabel"
+          title="Comparație pe niveluri de salariu"
+          lede="Procentul total reținut din brut (CAS + CASS + impozit) și salariul net, acum și cu impozit progresiv."
+        >
+          <TabelComparativ grila={grila} brutUtilizator={brut} />
         </Section>
       </main>
 
