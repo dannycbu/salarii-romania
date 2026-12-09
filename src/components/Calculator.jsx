@@ -1,5 +1,5 @@
 import { calculActual, calculProgresiv, RULES } from '../tax.js';
-import { lei, procent, semn } from '../format.js';
+import { lei, numar, procent, semn } from '../format.js';
 
 const RANDURI = [
   { key: 'cas', label: 'CAS (pensie, 25%)' },
@@ -78,6 +78,34 @@ export default function Calculator({ brut, setBrut, grila }) {
             </tbody>
           </table>
 
+          <h3 className="calc-sub">Cum se calculează impozitul progresiv</h3>
+          <table className="calc-table detaliu-table">
+            <thead>
+              <tr>
+                <th scope="col">Tranșă de brut</th>
+                <th scope="col">Partea ta</th>
+                <th scope="col">Cotă</th>
+                <th scope="col">Impozit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transeCalcul(brut, grila).map((t, i) => (
+                <tr key={i} className={t.parte > 0 ? '' : 'inactive'}>
+                  <th scope="row">
+                    {t.pana === Infinity ? `peste ${numar(t.de)}` : `${numar(t.de)} – ${numar(t.pana)}`}
+                  </th>
+                  <td>{t.parte > 0 ? lei(t.parte) : '—'}</td>
+                  <td>{procent(t.cota, 0)}</td>
+                  <td>{t.parte > 0 ? lei(t.impozit) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="note">
+            Impozitul pe fiecare tranșă = partea ta din tranșă × 65% (după CAS și CASS) × cota tranșei.
+            Tranșele pe care salariul tău nu le atinge sunt estompate: schimbarea cotei lor nu îți modifică impozitul.
+          </p>
+
           <p id="calc-note" className="note">
             Acum: impozit 10% pe (brut − CAS − CASS − deducere personală
             {a.deducere > 0 ? ` de ${lei(a.deducere)}` : ''}).{' '}
@@ -91,6 +119,18 @@ export default function Calculator({ brut, setBrut, grila }) {
       )}
     </div>
   );
+}
+
+// Toate tranșele grilei, cu partea din salariu care cade în fiecare (0 pentru cele neatinse).
+function transeCalcul(brut, grila) {
+  const fractie = 1 - RULES.cas - RULES.cass;
+  let de = 0;
+  return grila.transe.map((t) => {
+    const parte = Math.max(0, Math.min(brut, t.pana) - de);
+    const rand = { de, pana: t.pana, cota: t.cota, parte, impozit: parte * fractie * t.cota };
+    de = t.pana;
+    return rand;
+  });
 }
 
 function cls(x) {

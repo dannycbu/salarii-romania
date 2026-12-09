@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import dist from './data/distributie-oct2024.json';
 import { PROGRESIV, RULES, SALARIU_MEDIU } from './tax.js';
 import { buildPopulation, simuleaza } from './population.js';
@@ -27,13 +27,23 @@ function construiesteGrila({ p1, c2, p2, c3 }) {
   };
 }
 
+function esteValida({ p1, c2, p2, c3 }) {
+  return p1 > RULES.salariuMinim && p2 > p1 && c2 >= 0 && c2 <= 1 && c3 >= 0 && c3 <= 1;
+}
+
 const populatie = buildPopulation(dist);
 
 export default function App() {
   const [param, setParam] = useState(GRILA_IMPLICITA);
   const [brut, setBrut] = useState(SALARIU_MEDIU);
 
-  const grila = useMemo(() => construiesteGrila(param), [param]);
+  // Cât timp grila editată e invalidă (ex. în timpul tastării unui prag), calculele folosesc ultima grilă validă.
+  const invalid = !esteValida(param);
+  const ultimaValida = useRef(param);
+  if (!invalid) ultimaValida.current = param;
+  const efectiv = invalid ? ultimaValida.current : param;
+
+  const grila = useMemo(() => construiesteGrila(efectiv), [efectiv]);
   const sim = useMemo(() => simuleaza(populatie, grila), [grila]);
 
   return (
@@ -58,6 +68,7 @@ export default function App() {
             param={param}
             setParam={setParam}
             implicit={GRILA_IMPLICITA}
+            invalid={invalid}
             sim={sim}
             populatie={populatie}
           />

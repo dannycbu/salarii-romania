@@ -1,10 +1,10 @@
+import { useEffect, useState } from 'react';
 import { RULES, SALARIU_MEDIU } from '../tax.js';
 import { lei, numar, procent, semnProcent } from '../format.js';
 
-export default function Grila({ param, setParam, implicit, sim, populatie }) {
+export default function Grila({ param, setParam, implicit, invalid, sim, populatie }) {
   const { p1, c2, p2, c3 } = param;
   const modificat = p1 !== implicit.p1 || p2 !== implicit.p2 || c2 !== implicit.c2 || c3 !== implicit.c3;
-  const invalid = !(p1 > RULES.salariuMinim && p2 > p1 && c2 >= 0 && c3 >= 0 && c2 <= 1 && c3 <= 1);
 
   const set = (k, v) => setParam((prev) => ({ ...prev, [k]: v }));
   const neutru = Math.abs(sim.diferenta) < 0.01;
@@ -54,11 +54,13 @@ export default function Grila({ param, setParam, implicit, sim, populatie }) {
         65 lei sunt impozitați cu cota tranșei. Deducerea personală dispare, fiind înlocuită de tranșa de 0%.
       </p>
 
-      {invalid ? (
-        <p className="verdict lose">
+      {invalid && (
+        <p className="verdict lose" role="alert">
           Pragurile trebuie să fie crescătoare și peste salariul minim, iar cotele între 0% și 100%.
+          Până corectezi, calculele de mai jos folosesc ultima grilă validă.
         </p>
-      ) : (
+      )}
+      {!invalid && (
         <div className="stats">
           <Stat
             label="Impozit încasat față de acum"
@@ -95,7 +97,12 @@ export default function Grila({ param, setParam, implicit, sim, populatie }) {
   );
 }
 
+// Câmp numeric cu text propriu în timpul editării: poate fi golit și retastat liber.
+// Valoarea se trimite mai departe doar când e un număr; la ieșirea din câmp revine la valoarea curentă.
 function NumInput({ value, onChange, step, label, narrow }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+
   return (
     <input
       className={`num ${narrow ? 'narrow' : ''}`}
@@ -103,9 +110,14 @@ function NumInput({ value, onChange, step, label, narrow }) {
       inputMode="numeric"
       min="0"
       step={step}
-      value={value}
+      value={text}
       aria-label={label}
-      onChange={(e) => onChange(Number(e.target.value))}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Number(e.target.value);
+        if (e.target.value.trim() !== '' && Number.isFinite(n)) onChange(n);
+      }}
+      onBlur={() => setText(String(value))}
     />
   );
 }
